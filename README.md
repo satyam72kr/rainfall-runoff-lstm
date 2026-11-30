@@ -45,13 +45,13 @@ Raw data is not included in this repository. CAMELS-IND is available on Zenodo (
 | Choice | Value | Reference / reason |
 |---|---|---|
 | Catchment average | Area-weighted over all ERA5 cells intersecting the catchment (13 cells), areas computed in an equal-area projection (EPSG:6933) | Cells only partly inside the catchment get a proportionally smaller weight |
-| Daily aggregation | `tp`: sum of the 24 hourly accumulations from 01 UTC to 00 UTC next day, × 1000 (mm/day). `t2m`: mean of 00 to 23 UTC, °C | `tp` in hourly ERA5 is the accumulation over the hour ending at the time stamp (ECMWF ERA5 documentation) |
+| Daily aggregation | `tp`: sum of the 24 hourly accumulations from 01 UTC to 00 UTC next day, × 1000 (mm/day). `t2m`: mean of 00 to 23 UTC, °C | In hourly ERA5, `tp` is accumulated over the hour ending at the validity time, and the daily total includes the 00 UTC step of the next day (ECMWF Confluence, "Conversion table for accumulated variables") |
 | Quality control | Zero flows surrounded by flowing days (median of ±3 neighbouring days > 10 m³/s) set to missing, not interpolated; 67 days removed | Simple rule written for this project. The removed dates are saved in `data_processed/15008_removed_zeros.csv` |
 | Split | Train 1980-06 to 2004-05, validation 2004-06 to 2010-05, test 2010-06 to 2016-05 (June to May water years) | Split-sample test (Klemeš, 1986); temporal split as in Kratzert et al. (2018). Water years keep each monsoon inside one split. 2017 to 2018 excluded because streamflow is patchy |
 | Warm-up | ERA5 from 1979-06 gives full 365-day input history for the first training day | |
 | Normalization | Mean and standard deviation from the training period only | Avoids information leaking from validation/test |
-| Model | 2-layer LSTM, 20 hidden units, dropout 0.1, input sequence 365 days, 5,301 parameters | Single-basin setup of Kratzert et al. (2018) |
-| Training | Adam, learning rate 1e-3, MSE loss on normalized flow, batch 256 | Kingma and Ba (2015) |
+| Model | 2-layer LSTM, 20 hidden units, dropout 0.1, input sequence 365 days, MSE loss, 5,301 parameters | Single-basin setup of Kratzert et al. (2018) |
+| Training | Adam, learning rate 1e-3, batch 256 | Kingma and Ba (2015). Differs from Kratzert et al. (2018), who used batch size 512 and a fixed 50 epochs for single-basin models |
 | Early stopping | Stop when validation NSE does not improve for 10 epochs, keep best epoch | Prechelt (1998) |
 | Seeds | 5 random seeds, reported as mean ± std and as ensemble mean | Ensembles of LSTMs: Kratzert et al. (2019) |
 | Metrics | NSE, KGE (with components r, alpha, beta), RMSE | Nash and Sutcliffe (1970); Gupta et al. (2009) |
@@ -161,6 +161,6 @@ outputs/models/    trained model weights (.pt)
 - Kratzert, F., Klotz, D., Shalev, G., Klambauer, G., Hochreiter, S. and Nearing, G. (2019). Towards learning universal, regional, and local hydrological behaviors via machine learning applied to large-sample datasets. *Hydrology and Earth System Sciences*, 23, 5089–5110.
 - Mangukiya, N. K., Kumar, K. B., Dey, P., Sharma, S., Bejagam, V., Mujumdar, P. P. and Sharma, A. (2025). CAMELS-IND: hydrometeorological time series and catchment attributes for 228 catchments in Peninsular India. *Earth System Science Data*, 17, 461–491. doi:10.5194/essd-17-461-2025
 - Nash, J. E. and Sutcliffe, J. V. (1970). River flow forecasting through conceptual models part I: A discussion of principles. *Journal of Hydrology*, 10(3), 282–290.
-- Pai, D. S., et al. (2014). Development of a new high spatial resolution (0.25° × 0.25°) long period (1901–2010) daily gridded rainfall data set over India. *Mausam*, 65(1), 1–18.
-- Prechelt, L. (1998). Early stopping, but when? In *Neural Networks: Tricks of the Trade*, Springer, 55–69.
+- Pai, D. S., et al. (2014). Development of a new high spatial resolution (0.25° × 0.25°) long period (1901–2010) daily gridded rainfall data set over India and its comparison with existing data sets over the region. *Mausam*, 65(1), 1–18.
+- Prechelt, L. (1998). Early stopping, but when? In *Neural Networks: Tricks of the Trade*, Lecture Notes in Computer Science 1524, Springer, 55–69.
 - Schaefli, B. and Gupta, H. V. (2007). Do Nash values have value? *Hydrological Processes*, 21, 2075–2080.
