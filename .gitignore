@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Logs
+*.log
+outputs/seeds_log.txt
+nohup.out
+
+# Large per-run prediction files (ensemble predictions are kept)
+outputs/results/*_predictions.csv
+!outputs/results/15008_lstm_ensemble_predictions.csv
+
+# Intermediate outputs not needed for the README
+outputs/catchment_candidates.csv
+outputs/all_catchments_summary.csv
+
+# Raw data never goes to GitHub
+*.nc
+*.grib
+*.zip
